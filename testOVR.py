@@ -1,3 +1,6 @@
+# Git hub: https://github.com/willfredranc/OCR-Ticket-Project
+# Owner: William F. Ranc
+
 import pytesseract
 import cv2
 
