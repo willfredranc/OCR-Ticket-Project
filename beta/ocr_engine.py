@@ -24,8 +24,8 @@ def getSkewAngle(cvImage) -> float:
         cv2.rectangle(newImage, (x,y), (x*w, y*h), (0,255,0),2)
 
     largestContour = contours[0]
-    #print(len(contours))
-    #print(largestContour)
+   # print(len(contours))
+   # print(largestContour)
     minAreaRect = cv2.minAreaRect(largestContour)
     cv2.imwrite("temp2/boxes.jpg", newImage)
 
@@ -40,8 +40,8 @@ def rotateImage(cvImage, angle:float):
     newImage = cvImage.copy()
     (h, w) = newImage.shape[:2]
     center = (w // 2, h // 2)
-    rotateAngle = (90 - angle) * -1
-    M = cv2.getRotationMatrix2D(center, rotateAngle, 1.0)
+    #rotateAngle = (90 - angle) * -1
+    M = cv2.getRotationMatrix2D(center, angle, 1.0)
     newImage = cv2.warpAffine(newImage, M, (w, h), flags=cv2.INTER_CUBIC, borderMode = cv2.BORDER_REPLICATE)
     return newImage
 
@@ -50,3 +50,15 @@ def deskew(cvImage):
     angle = getSkewAngle(cvImage)
     return rotateImage(cvImage, -1.0 * angle)
 
+def crop_ticket(image_path, output_path):
+    image = cv2.imread(image_path)
+
+    if image is None:
+        raise FileNoteFoundError(image_path)
+
+    orignal = image.copy()
+
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    blurred = cv2.GaussianBlur(gray, (5,5), 0)
+    edges = cv2.Canny(blurred, 50, 150)
+    kernel = cv2.getStructuringElement()
