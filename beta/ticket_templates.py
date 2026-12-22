@@ -1,4 +1,4 @@
-# File: ticket_regions.py
+# File: ticket_templates.py
 # Author: William F. Ranc
 # 
 # This file acts as a template based on the current Seward & Gravel ticket layout
@@ -9,7 +9,9 @@
 # y_min = 0.13
 # y_max = 0.78
 
-ticket_regions = {
+
+# Template Bases on Seward & Gravel ticket design as of 12/22/2026
+ticket_template_1 = {
     "order_number" : (0.02, 0.132, 0.235, 0.157),
     "phone" : (0.24, 0.132, 0.425, 0.157),
     "date" : (0.425, 0.13, 0.6, 0.16),

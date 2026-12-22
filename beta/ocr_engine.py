@@ -50,15 +50,32 @@ def deskew(cvImage):
     angle = getSkewAngle(cvImage)
     return rotateImage(cvImage, -1.0 * angle)
 
-def crop_ticket(image_path, output_path):
-    image = cv2.imread(image_path)
+def cropTicket(ogImage):
+    #image = cv2.imread(image_path)
 
-    if image is None:
-        raise FileNoteFoundError(image_path)
+    copyImage = ogImage.copy()
 
-    orignal = image.copy()
-
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    gray = cv2.cvtColor(copyImage, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (5,5), 0)
     edges = cv2.Canny(blurred, 50, 150)
-    kernel = cv2.getStructuringElement()
+    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+
+    if not contours:
+        raise ValueError("No document boundaries detected")
+
+    # Find largest contour
+    largest = max(contours, key=cv2.contourArea)
+
+    x, y, w, h = cv2.boundingRect(largest)
+
+    cropped = copyImage[y:y+h, x:x+w]
+    return cropped
+
+def addBoundingBoxes(ogImage, template):
+    image_h, image_w, image_d = ogImage.shape 
+
+    for item in template:
+        x1, y1, x2, y2 = template[item]
+        roi = ogImage[int(y1*image_h):int(y2*image_h), int(x1*image_w):int(x2*image_w)]
+        cv2.rectangle(ogImage, (int(x1*image_w),int(y1*image_h)),(int(x2*image_w),int(y2*image_h)),(36,255,12), 2)
+    return ogImage
