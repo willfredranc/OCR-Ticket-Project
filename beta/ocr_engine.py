@@ -40,7 +40,6 @@ def rotateImage(cvImage, angle:float):
     newImage = cvImage.copy()
     (h, w) = newImage.shape[:2]
     center = (w // 2, h // 2)
-    #rotateAngle = (90 - angle) * -1
     M = cv2.getRotationMatrix2D(center, angle, 1.0)
     newImage = cv2.warpAffine(newImage, M, (w, h), flags=cv2.INTER_CUBIC, borderMode = cv2.BORDER_REPLICATE)
     return newImage
@@ -51,23 +50,32 @@ def deskew(cvImage):
     return rotateImage(cvImage, -1.0 * angle)
 
 def cropTicket(ogImage):
-    #image = cv2.imread(image_path)
-
     copyImage = ogImage.copy()
 
     gray = cv2.cvtColor(copyImage, cv2.COLOR_BGR2GRAY)
-    blurred = cv2.GaussianBlur(gray, (5,5), 0)
-    edges = cv2.Canny(blurred, 50, 150)
+    blurred = cv2.GaussianBlur(gray, (1,5), 0)
+    edges = cv2.Canny(blurred, 0, 200)
+    cv2.imwrite("temp2/edges.jpg", edges)
     contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
 
     if not contours:
         raise ValueError("No document boundaries detected")
 
-    # Find largest contour
-    largest = max(contours, key=cv2.contourArea)
+    # Find the largest contour
+    largest = contours[0]
+    largeNum = 0
+    for c in contours:
+        x, y, w, h = cv2.boundingRect(c)
+        roi = ogImage[y:y+h, x:x+w]
+        area = h*w
+
+        if (area >= largeNum):
+            #print(area)
+            largeNum = area
+            largest = c
+            #cv2.imwrite(f"roi/largest_contour_{area}.jpg", roi)
 
     x, y, w, h = cv2.boundingRect(largest)
-
     cropped = copyImage[y:y+h, x:x+w]
     return cropped
 
