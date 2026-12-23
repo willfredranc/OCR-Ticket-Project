@@ -15,11 +15,11 @@ rotatedImage = ocr_engine.deskew(image)
 cv2.imwrite("temp2/rotated_fixed.jpg", rotatedImage)
 
 # Crop image to center and focus on ticket area of scan
-croppedImage = ocr_engine.cropTicket(rotatedImage)
-cv2.imwrite("temp2/ticket_cropped.png", croppedImage)
+#croppedImage = ocr_engine.cropTicket(rotatedImage)
+#cv2.imwrite("temp2/ticket_cropped.png", croppedImage)
 
 # Adding ticket bounding boxes
-boundedImage = ocr_engine.addBoundingBoxes(croppedImage,ticket_template_1) 
+boundedImage = ocr_engine.addBoundingBoxes(rotatedImage,ticket_template_1) 
 cv2.imwrite("temp2/"+ newFileNameHeader +"_bbox.png", boundedImage)
 
 print("\nDone!\n")

@@ -51,12 +51,22 @@ def deskew(cvImage):
 
 def cropTicket(ogImage):
     copyImage = ogImage.copy()
+    
 
-    gray = cv2.cvtColor(copyImage, cv2.COLOR_BGR2GRAY)
-    blurred = cv2.GaussianBlur(gray, (1,5), 0)
-    edges = cv2.Canny(blurred, 0, 200)
+    height, width = copyImage.shape[:2]
+    scale = 1000 / max(height, width)
+    resized = cv2.resize(copyImage, None, fx=scale, fy=scale)
+    cv2.imwrite("temp2/resized.jpg", resized)
+
+    gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+    blurred = cv2.GaussianBlur(gray, (5,5), 0)
+    edges = cv2.Canny(blurred, 30, 100)
     cv2.imwrite("temp2/edges.jpg", edges)
-    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    kernal = cv2.getStructuringElement(cv2.MORPH_RECT, (7,7))
+    cv2.imwrite("temp2/kernal.jpg", kernal)
+    closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernal, iterations = 2)
+    cv2.imwrite("temp2/closed.jpg", closed)
+    contours, _ = cv2.findContours(closed, cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE)
 
     if not contours:
         raise ValueError("No document boundaries detected")
@@ -73,8 +83,9 @@ def cropTicket(ogImage):
             #print(area)
             largeNum = area
             largest = c
-            #cv2.imwrite(f"roi/largest_contour_{area}.jpg", roi)
+            cv2.imwrite(f"roi/largest_contour_{area}.jpg", roi)
 
+    #cv2.imwrite("temp2/largest.jpg", largest)
     x, y, w, h = cv2.boundingRect(largest)
     cropped = copyImage[y:y+h, x:x+w]
     return cropped
